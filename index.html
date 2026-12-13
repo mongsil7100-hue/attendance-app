@@ -142,6 +142,15 @@
       border-radius: 8px;
       font-size: 14px;
     }
+    .bulk-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
   </style>
 </head>
@@ -173,8 +182,12 @@
         <input type="text" id="newName" placeholder="이름 (필수)" />
         <input type="text" id="newGroup" placeholder="소속/반 (선택)" />
       </div>
+      <div class="add-row">
+        <textarea id="bulkInput" class="bulk-textarea" rows="4" placeholder="일괄 등록: 한 줄에 한 명씩 붙여넣기&#10;예) 김민수 또는 김민수, 1반 (엑셀 열 복사 붙여넣기 지원)"></textarea>
+      </div>
       <div class="add-row" style="margin-bottom:0">
-        <button class="primary" id="saveMemberBtn">등록</button>
+        <button class="primary" id="saveMemberBtn">개별 등록</button>
+        <button id="bulkAddBtn">일괄 등록</button>
         <button id="cancelAddBtn">닫기</button>
       </div>
     </section>
@@ -322,6 +335,33 @@
       document.getElementById("newGroup").value = "";
       saveState();
       render();
+    };
+
+    document.getElementById("bulkAddBtn").onclick = () => {
+      const lines = document.getElementById("bulkInput").value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) return alert("붙여넣을 명단을 입력해 주세요.");
+
+      const defaultGroup = document.getElementById("newGroup").value.trim();
+      const base = Date.now();
+      let added = 0;
+
+      lines.forEach((line, idx) => {
+        const parts = line.split(/[,\t]/).map((p) => p.trim());
+        const name = parts[0];
+        if (!name) return;
+        const group = parts[1] || defaultGroup;
+        const id = "m_" + (base + idx) + "_" + Math.random().toString(36).slice(2, 6);
+        state.members.push({ id, name, group });
+        added++;
+      });
+
+      document.getElementById("bulkInput").value = "";
+      saveState();
+      render();
+      alert(`${added}명을 등록했습니다.`);
     };
 
     document.getElementById("markAllBtn").onclick = () => {
