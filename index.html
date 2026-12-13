@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="출석관리" />
+  <meta name="theme-color" content="#1f4e79" />
+  <title>출석관리</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #5c6775;
+      --line: #dde3ea;
+      --primary: #1f4e79;
+      --present: #1e7e4f;
+      --late: #b7791f;
+      --absent: #c53030;
+      --excused: #4a5568;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--primary);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 18px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .controls input, .controls select {
+      flex: 1;
+      min-width: 120px;
+      height: 38px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 12px; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stat strong { display: block; font-size: 16px; color: var(--text); margin-top: 2px; }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .name { font-size: 16px; font-weight: 700; }
+    .group { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .status-btn {
+      padding: 10px 4px;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .status-btn.active[data-s="출석"] { background: var(--present); color: #fff; border-color: var(--present); }
+    .status-btn.active[data-s="지각"] { background: var(--late); color: #fff; border-color: var(--late); }
+    .status-btn.active[data-s="결석"] { background: var(--absent); color: #fff; border-color: var(--absent); }
+    .status-btn.active[data-s="공결"] { background: var(--excused); color: #fff; border-color: var(--excused); }
+    .note-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .add-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .add-box.open { display: block; }
+    .add-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .add-row input {
+      flex: 1;
+      min-width: 120px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>출석관리</h1>
+    <div class="controls">
+      <input type="date" id="dateInput" aria-label="날짜 선택" />
+      <select id="groupFilter" aria-label="그룹 필터">
+        <option value="전체">전체 그룹</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary" id="summary"></div>
+
+    <div class="toolbar">
+      <button class="primary" id="toggleAddBtn">+ 명단 추가</button>
+      <button id="markAllBtn">미체크 일괄 출석</button>
+      <button id="csvBtn">CSV 내보내기</button>
+      <button id="backupBtn">JSON 백업</button>
+      <button id="restoreBtn">백업 복원</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden />
+    </div>
+
+    <section class="add-box" id="addBox">
+      <div class="add-row">
+        <input type="text" id="newName" placeholder="이름 (필수)" />
+        <input type="text" id="newGroup" placeholder="소속/반 (선택)" />
+      </div>
+      <div class="add-row" style="margin-bottom:0">
+        <button class="primary" id="saveMemberBtn">등록</button>
+        <button id="cancelAddBtn">닫기</button>
+      </div>
+    </section>
+
+    <div id="list"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "attendance_app_v1";
+    const STATUSES = ["출석", "지각", "결석", "공결"];
+
+    const loadState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { members: [], records: {} };
+    };
+
+    let state = loadState();
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    const dateInput = document.getElementById("dateInput");
+    const groupFilter = document.getElementById("groupFilter");
+    const listEl = document.getElementById("list");
+    const summaryEl = document.getElementById("summary");
+    const addBox = document.getElementById("addBox");
+
+    const todayStr = () => {
+      const d = new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+    };
+    dateInput.value = todayStr();
+
+    const getDayRecords = (date) => {
+      if (!state.records[date]) state.records[date] = {};
+      return state.records[date];
+    };
+
+    const escapeHtml = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const renderGroups = () => {
+      const prev = groupFilter.value;
+      const groups = [...new Set(state.members.map((m) => m.group).filter(Boolean))].sort();
+      groupFilter.innerHTML =
+        '<option value="전체">전체 그룹</option>' +
+        groups.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      if ([...groupFilter.options].some((o) => o.value === prev)) groupFilter.value = prev;
+    };
+
+    const render = () => {
+      renderGroups();
+      const date = dateInput.value;
+      const group = groupFilter.value;
+      const day = getDayRecords(date);
+      const visible = state.members.filter((m) => group === "전체" || m.group === group);
+
+      const counts = { 출석: 0, 지각: 0, 결석: 0, 공결: 0, 미체크: 0 };
+      visible.forEach((m) => {
+        const s = day[m.id]?.status;
+        if (counts[s] !== undefined) counts[s]++;
+        else counts.미체크++;
+      });
+
+      summaryEl.innerHTML = ["출석", "지각", "결석", "공결", "미체크"]
+        .map((k) => `<div class="stat">${k}<strong>${counts[k]}</strong></div>`)
+        .join("");
+
+      if (visible.length === 0) {
+        listEl.innerHTML = '<div class="empty">등록된 인원이 없습니다. 상단의 <b>+ 명단 추가</b> 버튼으로 시작하세요.</div>';
+        return;
+      }
+
+      listEl.innerHTML = visible
+        .map((m) => {
+          const rec = day[m.id] || { status: "", note: "" };
+          const btns = STATUSES.map(
+            (s) =>
+              `<button class="status-btn ${rec.status === s ? "active" : ""}" data-id="${m.id}" data-s="${s}">${s}</button>`
+          ).join("");
+          return `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <span class="name">${escapeHtml(m.name)}</span>
+                  ${m.group ? `<span class="group">${escapeHtml(m.group)}</span>` : ""}
+                </div>
+                <button data-del="${m.id}" style="padding:4px 8px;font-size:12px;color:#888;">삭제</button>
+              </div>
+              <div class="status-row">${btns}</div>
+              <input class="note-input" data-note="${m.id}" value="${escapeHtml(rec.note || "")}" placeholder="비고 메모" />
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const date = dateInput.value;
+      const day = getDayRecords(date);
+
+      if (btn.dataset.s) {
+        const id = btn.dataset.id;
+        const cur = day[id]?.status || "";
+        day[id] = { ...(day[id] || {}), status: cur === btn.dataset.s ? "" : btn.dataset.s };
+        saveState();
+        render();
+      } else if (btn.dataset.del) {
+        const id = btn.dataset.del;
+        if (!confirm("명단에서 삭제할까요? (기존 날짜 기록은 백업 파일로 복원 가능)")) return;
+        state.members = state.members.filter((m) => m.id !== id);
+        saveState();
+        render();
+      }
+    });
+
+    listEl.addEventListener("change", (e) => {
+      if (!e.target.dataset.note) return;
+      const day = getDayRecords(dateInput.value);
+      const id = e.target.dataset.note;
+      day[id] = { ...(day[id] || {}), note: e.target.value };
+      saveState();
+    });
+
+    dateInput.addEventListener("change", render);
+    groupFilter.addEventListener("change", render);
+
+    document.getElementById("toggleAddBtn").onclick = () => {
+      addBox.classList.toggle("open");
+      if (addBox.classList.contains("open")) document.getElementById("newName").focus();
+    };
+    document.getElementById("cancelAddBtn").onclick = () => addBox.classList.remove("open");
+
+    document.getElementById("saveMemberBtn").onclick = () => {
+      const name = document.getElementById("newName").value.trim();
+      const group = document.getElementById("newGroup").value.trim();
+      if (!name) return alert("이름을 입력해 주세요.");
+      const id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      state.members.push({ id, name, group });
+      document.getElementById("newName").value = "";
+      document.getElementById("newGroup").value = "";
+      saveState();
+      render();
+    };
+
+    document.getElementById("markAllBtn").onclick = () => {
+      const group = groupFilter.value;
+      const day = getDayRecords(dateInput.value);
+      state.members
+        .filter((m) => group === "전체" || m.group === group)
+        .forEach((m) => {
+          if (!day[m.id]?.status) day[m.id] = { ...(day[m.id] || {}), status: "출석" };
+        });
+      saveState();
+      render();
+    };
+
+    const download = (filename, content, type) => {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("backupBtn").onclick = () => {
+      download(`attendance-backup-${todayStr()}.json`, JSON.stringify(state, null, 2), "application/json");
+    };
+
+    const restoreFile = document.getElementById("restoreFile");
+    document.getElementById("restoreBtn").onclick = () => restoreFile.click();
+    restoreFile.onchange = () => {
+      const file = restoreFile.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.members) || typeof parsed.records !== "object") throw new Error();
+          state = parsed;
+          saveState();
+          render();
+          alert("복원했습니다.");
+        } catch (err) {
+          alert("올바른 JSON 백업 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      restoreFile.value = "";
+    };
+
+    document.getElementById("csvBtn").onclick = () => {
+      const rows = [["날짜", "소속/반", "이름", "상태", "비고"]];
+      Object.keys(state.records)
+        .sort()
+        .forEach((date) => {
+          const day = state.records[date];
+          state.members.forEach((m) => {
+            const r = day[m.id];
+            if (r && (r.status || r.note)) {
+              rows.push([date, m.group || "", m.name, r.status || "", r.note || ""]);
+            }
+          });
+        });
+      const csv =
+        "\uFEFF" +
+        rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      download(`attendance-${todayStr()}.csv`, csv, "text/csv;charset=utf-8");
+    };
+
+    render();
+  </script>
+</body>
+</html>
