@@ -16,6 +16,7 @@
       --muted: #5c6775;
       --line: #dde3ea;
       --primary: #1f4e79;
+      --primary-soft: #e6eef6;
       --present: #1e7e4f;
       --late: #b7791f;
       --absent: #c53030;
@@ -35,20 +36,54 @@
       z-index: 10;
       background: var(--primary);
       color: #fff;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
     }
-    header h1 { margin: 0 0 8px; font-size: 18px; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    .controls input, .controls select {
-      flex: 1;
-      min-width: 120px;
-      height: 38px;
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .date-input {
+      height: 36px;
       border: 0;
       border-radius: 8px;
       padding: 0 10px;
-      font-size: 15px;
+      font-size: 14px;
       background: #fff;
       color: var(--text);
+    }
+    .group-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .group-tabs::-webkit-scrollbar { display: none; }
+    .group-tab {
+      flex: 0 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .group-tab.active {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+    }
+    .tab-count {
+      font-weight: 400;
+      font-size: 12px;
+      opacity: 0.85;
+      margin-left: 4px;
     }
     main { max-width: 680px; margin: 0 auto; padding: 12px; }
     .summary {
@@ -78,11 +113,79 @@
       background: var(--card);
       color: var(--text);
       border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 14px;
+      padding: 9px 11px;
+      font-size: 13px;
       cursor: pointer;
     }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .panel.open { display: block; }
+    .panel-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+      font-weight: 600;
+    }
+    .group-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .add-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .add-row input {
+      flex: 1;
+      min-width: 140px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .bulk-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .group-edit-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .group-edit-row input {
+      flex: 1;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -97,8 +200,22 @@
       gap: 8px;
       margin-bottom: 10px;
     }
+    .name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .name { font-size: 16px; font-weight: 700; }
-    .group { font-size: 12px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+    .group-select {
+      border: 1px solid var(--line);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
     .status-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -123,46 +240,16 @@
       border-radius: 8px;
       font-size: 14px;
     }
-    .add-box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      display: none;
-    }
-    .add-box.open { display: block; }
-    .add-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-    .add-row input {
-      flex: 1;
-      min-width: 120px;
-      height: 38px;
-      padding: 0 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .bulk-textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      resize: vertical;
-    }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>출석관리</h1>
-    <div class="controls">
-      <input type="date" id="dateInput" aria-label="날짜 선택" />
-      <select id="groupFilter" aria-label="그룹 필터">
-        <option value="전체">전체 그룹</option>
-      </select>
+    <div class="header-top">
+      <h1>출석관리</h1>
+      <input type="date" id="dateInput" class="date-input" aria-label="날짜 선택" />
     </div>
+    <nav class="group-tabs" id="groupTabs" aria-label="조별 필터"></nav>
   </header>
 
   <main>
@@ -170,6 +257,7 @@
 
     <div class="toolbar">
       <button class="primary" id="toggleAddBtn">+ 명단 추가</button>
+      <button id="toggleGroupBtn">조 관리</button>
       <button id="markAllBtn">미체크 일괄 출석</button>
       <button id="csvBtn">CSV 내보내기</button>
       <button id="backupBtn">JSON 백업</button>
@@ -177,13 +265,14 @@
       <input type="file" id="restoreFile" accept=".json,application/json" hidden />
     </div>
 
-    <section class="add-box" id="addBox">
+    <section class="panel" id="addBox">
+      <p class="panel-label">등록할 조 선택</p>
+      <div class="group-chips" id="addGroupChips"></div>
       <div class="add-row">
         <input type="text" id="newName" placeholder="이름 (필수)" />
-        <input type="text" id="newGroup" placeholder="소속/반 (선택)" />
       </div>
       <div class="add-row">
-        <textarea id="bulkInput" class="bulk-textarea" rows="4" placeholder="일괄 등록: 한 줄에 한 명씩 붙여넣기&#10;예) 김민수 또는 김민수, 1반 (엑셀 열 복사 붙여넣기 지원)"></textarea>
+        <textarea id="bulkInput" class="bulk-textarea" rows="4" placeholder="일괄 등록: 한 줄에 한 명씩 붙여넣기&#10;위에서 고른 조로 들어가며, '김민수, 3조'처럼 적으면 해당 조가 우선 적용됩니다."></textarea>
       </div>
       <div class="add-row" style="margin-bottom:0">
         <button class="primary" id="saveMemberBtn">개별 등록</button>
@@ -192,29 +281,54 @@
       </div>
     </section>
 
+    <section class="panel" id="groupBox">
+      <p class="panel-label">조 이름 수정 · 추가 · 삭제 (이름을 바꾸면 소속 인원도 함께 바뀝니다)</p>
+      <div id="groupEditList"></div>
+      <div class="add-row" style="margin-top:8px;margin-bottom:0">
+        <input type="text" id="newGroupName" placeholder="새 조 이름 (예: 6조)" />
+        <button class="primary" id="addGroupBtn">조 추가</button>
+        <button id="closeGroupBtn">닫기</button>
+      </div>
+    </section>
+
     <div id="list"></div>
   </main>
 
   <script>
     const STORAGE_KEY = "attendance_app_v1";
+    const DEFAULT_GROUPS = ["1조", "2조", "3조", "4조", "5조"];
     const STATUSES = ["출석", "지각", "결석", "공결"];
+
+    const normalizeState = (raw) => {
+      const members = Array.isArray(raw?.members) ? raw.members : [];
+      const records = raw && typeof raw.records === "object" && raw.records ? raw.records : {};
+      const baseGroups = Array.isArray(raw?.groups) && raw.groups.length ? raw.groups : DEFAULT_GROUPS;
+      const groups = [...new Set([...baseGroups, ...members.map((m) => m.group).filter(Boolean)])];
+      return { groups, members, records };
+    };
 
     const loadState = () => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeState(JSON.parse(raw));
       } catch (e) {}
-      return { members: [], records: {} };
+      return normalizeState(null);
     };
 
     let state = loadState();
+    let activeGroup = "전체";
+    let targetGroup = state.groups[0] || "";
+
     const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
     const dateInput = document.getElementById("dateInput");
-    const groupFilter = document.getElementById("groupFilter");
+    const groupTabsEl = document.getElementById("groupTabs");
+    const addGroupChipsEl = document.getElementById("addGroupChips");
+    const groupEditListEl = document.getElementById("groupEditList");
     const listEl = document.getElementById("list");
     const summaryEl = document.getElementById("summary");
     const addBox = document.getElementById("addBox");
+    const groupBox = document.getElementById("groupBox");
 
     const todayStr = () => {
       const d = new Date();
@@ -231,21 +345,62 @@
     const escapeHtml = (s) =>
       String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    const renderGroups = () => {
-      const prev = groupFilter.value;
-      const groups = [...new Set(state.members.map((m) => m.group).filter(Boolean))].sort();
-      groupFilter.innerHTML =
-        '<option value="전체">전체 그룹</option>' +
-        groups.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-      if ([...groupFilter.options].some((o) => o.value === prev)) groupFilter.value = prev;
+    const hasUnassigned = () => state.members.some((m) => !m.group);
+
+    const renderTabs = (day) => {
+      const tabItems = ["전체", ...state.groups];
+      if (hasUnassigned()) tabItems.push("미지정");
+      if (!tabItems.includes(activeGroup)) activeGroup = "전체";
+
+      groupTabsEl.innerHTML = tabItems
+        .map((g) => {
+          const subset = state.members.filter((m) => {
+            if (g === "전체") return true;
+            if (g === "미지정") return !m.group;
+            return m.group === g;
+          });
+          const checked = subset.filter((m) => day[m.id]?.status).length;
+          return `<button class="group-tab ${activeGroup === g ? "active" : ""}" data-tab="${escapeHtml(g)}">${escapeHtml(g)}<span class="tab-count">${checked}/${subset.length}</span></button>`;
+        })
+        .join("");
+    };
+
+    const renderAddChips = () => {
+      const chipOptions = [...state.groups, "미지정"];
+      if (!chipOptions.includes(targetGroup)) targetGroup = state.groups[0] || "미지정";
+      addGroupChipsEl.innerHTML = chipOptions
+        .map(
+          (g) =>
+            `<button type="button" class="chip ${targetGroup === g ? "active" : ""}" data-chip="${escapeHtml(g)}">${escapeHtml(g)}</button>`
+        )
+        .join("");
+    };
+
+    const renderGroupEditor = () => {
+      groupEditListEl.innerHTML = state.groups
+        .map(
+          (g, idx) => `
+            <div class="group-edit-row">
+              <input type="text" data-gidx="${idx}" value="${escapeHtml(g)}" aria-label="조 이름" />
+              <button type="button" data-gdel="${idx}" style="padding:7px 10px;color:#888;">삭제</button>
+            </div>
+          `
+        )
+        .join("");
     };
 
     const render = () => {
-      renderGroups();
       const date = dateInput.value;
-      const group = groupFilter.value;
       const day = getDayRecords(date);
-      const visible = state.members.filter((m) => group === "전체" || m.group === group);
+      renderTabs(day);
+      renderAddChips();
+      if (groupBox.classList.contains("open")) renderGroupEditor();
+
+      const visible = state.members.filter((m) => {
+        if (activeGroup === "전체") return true;
+        if (activeGroup === "미지정") return !m.group;
+        return m.group === activeGroup;
+      });
 
       const counts = { 출석: 0, 지각: 0, 결석: 0, 공결: 0, 미체크: 0 };
       visible.forEach((m) => {
@@ -259,13 +414,19 @@
         .join("");
 
       if (visible.length === 0) {
-        listEl.innerHTML = '<div class="empty">등록된 인원이 없습니다. 상단의 <b>+ 명단 추가</b> 버튼으로 시작하세요.</div>';
+        listEl.innerHTML = `<div class="empty"><b>${escapeHtml(activeGroup)}</b>에 등록된 인원이 없습니다. 상단의 <b>+ 명단 추가</b> 버튼으로 등록하세요.</div>`;
         return;
       }
 
       listEl.innerHTML = visible
         .map((m) => {
           const rec = day[m.id] || { status: "", note: "" };
+          const groupOptions = ["", ...state.groups]
+            .map(
+              (g) =>
+                `<option value="${escapeHtml(g)}" ${(m.group || "") === g ? "selected" : ""}>${g ? escapeHtml(g) : "미지정"}</option>`
+            )
+            .join("");
           const btns = STATUSES.map(
             (s) =>
               `<button class="status-btn ${rec.status === s ? "active" : ""}" data-id="${m.id}" data-s="${s}">${s}</button>`
@@ -273,9 +434,9 @@
           return `
             <div class="card">
               <div class="card-top">
-                <div>
+                <div class="name-wrap">
                   <span class="name">${escapeHtml(m.name)}</span>
-                  ${m.group ? `<span class="group">${escapeHtml(m.group)}</span>` : ""}
+                  <select class="group-select" data-move="${m.id}" aria-label="조 변경">${groupOptions}</select>
                 </div>
                 <button data-del="${m.id}" style="padding:4px 8px;font-size:12px;color:#888;">삭제</button>
               </div>
@@ -287,11 +448,25 @@
         .join("");
     };
 
+    groupTabsEl.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-tab]");
+      if (!tab) return;
+      activeGroup = tab.dataset.tab;
+      if (activeGroup !== "전체") targetGroup = activeGroup;
+      render();
+    });
+
+    addGroupChipsEl.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-chip]");
+      if (!chip) return;
+      targetGroup = chip.dataset.chip;
+      renderAddChips();
+    });
+
     listEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      const date = dateInput.value;
-      const day = getDayRecords(date);
+      const day = getDayRecords(dateInput.value);
 
       if (btn.dataset.s) {
         const id = btn.dataset.id;
@@ -309,30 +484,101 @@
     });
 
     listEl.addEventListener("change", (e) => {
-      if (!e.target.dataset.note) return;
-      const day = getDayRecords(dateInput.value);
-      const id = e.target.dataset.note;
-      day[id] = { ...(day[id] || {}), note: e.target.value };
-      saveState();
+      if (e.target.dataset.note) {
+        const day = getDayRecords(dateInput.value);
+        const id = e.target.dataset.note;
+        day[id] = { ...(day[id] || {}), note: e.target.value };
+        saveState();
+      } else if (e.target.dataset.move) {
+        const member = state.members.find((m) => m.id === e.target.dataset.move);
+        if (member) {
+          member.group = e.target.value;
+          saveState();
+          render();
+        }
+      }
     });
 
+    groupEditListEl.addEventListener("change", (e) => {
+      if (e.target.dataset.gidx === undefined) return;
+      const idx = Number(e.target.dataset.gidx);
+      const oldName = state.groups[idx];
+      const newName = e.target.value.trim();
+      if (!newName) {
+        e.target.value = oldName;
+        return;
+      }
+      if (newName !== oldName && state.groups.includes(newName)) {
+        alert("이미 같은 이름의 조가 있습니다.");
+        e.target.value = oldName;
+        return;
+      }
+      state.groups[idx] = newName;
+      state.members.forEach((m) => {
+        if (m.group === oldName) m.group = newName;
+      });
+      if (activeGroup === oldName) activeGroup = newName;
+      if (targetGroup === oldName) targetGroup = newName;
+      saveState();
+      render();
+    });
+
+    groupEditListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-gdel]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.gdel);
+      const name = state.groups[idx];
+      if (!confirm(`'${name}' 조를 삭제할까요? 소속 인원은 '미지정'으로 옮겨집니다.`)) return;
+      state.groups.splice(idx, 1);
+      state.members.forEach((m) => {
+        if (m.group === name) m.group = "";
+      });
+      if (activeGroup === name) activeGroup = "전체";
+      if (targetGroup === name) targetGroup = state.groups[0] || "미지정";
+      saveState();
+      render();
+    });
+
+    document.getElementById("addGroupBtn").onclick = () => {
+      const input = document.getElementById("newGroupName");
+      const name = input.value.trim();
+      if (!name) return alert("추가할 조 이름을 입력해 주세요.");
+      if (state.groups.includes(name)) return alert("이미 있는 조 이름입니다.");
+      state.groups.push(name);
+      input.value = "";
+      saveState();
+      render();
+    };
+
     dateInput.addEventListener("change", render);
-    groupFilter.addEventListener("change", render);
 
     document.getElementById("toggleAddBtn").onclick = () => {
+      groupBox.classList.remove("open");
       addBox.classList.toggle("open");
-      if (addBox.classList.contains("open")) document.getElementById("newName").focus();
+      if (addBox.classList.contains("open")) {
+        if (activeGroup !== "전체") targetGroup = activeGroup;
+        renderAddChips();
+        document.getElementById("newName").focus();
+      }
     };
     document.getElementById("cancelAddBtn").onclick = () => addBox.classList.remove("open");
 
+    document.getElementById("toggleGroupBtn").onclick = () => {
+      addBox.classList.remove("open");
+      groupBox.classList.toggle("open");
+      if (groupBox.classList.contains("open")) renderGroupEditor();
+    };
+    document.getElementById("closeGroupBtn").onclick = () => groupBox.classList.remove("open");
+
+    const resolvedGroupValue = (label) => (!label || label === "미지정" ? "" : label);
+
     document.getElementById("saveMemberBtn").onclick = () => {
       const name = document.getElementById("newName").value.trim();
-      const group = document.getElementById("newGroup").value.trim();
       if (!name) return alert("이름을 입력해 주세요.");
+      const group = resolvedGroupValue(targetGroup);
       const id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       state.members.push({ id, name, group });
       document.getElementById("newName").value = "";
-      document.getElementById("newGroup").value = "";
       saveState();
       render();
     };
@@ -344,7 +590,7 @@
         .filter(Boolean);
       if (lines.length === 0) return alert("붙여넣을 명단을 입력해 주세요.");
 
-      const defaultGroup = document.getElementById("newGroup").value.trim();
+      const fallbackGroup = resolvedGroupValue(targetGroup);
       const base = Date.now();
       let added = 0;
 
@@ -352,7 +598,9 @@
         const parts = line.split(/[,\t]/).map((p) => p.trim());
         const name = parts[0];
         if (!name) return;
-        const group = parts[1] || defaultGroup;
+        const explicit = parts[1] || "";
+        if (explicit && !state.groups.includes(explicit)) state.groups.push(explicit);
+        const group = explicit || fallbackGroup;
         const id = "m_" + (base + idx) + "_" + Math.random().toString(36).slice(2, 6);
         state.members.push({ id, name, group });
         added++;
@@ -365,10 +613,13 @@
     };
 
     document.getElementById("markAllBtn").onclick = () => {
-      const group = groupFilter.value;
       const day = getDayRecords(dateInput.value);
       state.members
-        .filter((m) => group === "전체" || m.group === group)
+        .filter((m) => {
+          if (activeGroup === "전체") return true;
+          if (activeGroup === "미지정") return !m.group;
+          return m.group === activeGroup;
+        })
         .forEach((m) => {
           if (!day[m.id]?.status) day[m.id] = { ...(day[m.id] || {}), status: "출석" };
         });
@@ -400,7 +651,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!Array.isArray(parsed.members) || typeof parsed.records !== "object") throw new Error();
-          state = parsed;
+          state = normalizeState(parsed);
           saveState();
           render();
           alert("복원했습니다.");
@@ -413,7 +664,7 @@
     };
 
     document.getElementById("csvBtn").onclick = () => {
-      const rows = [["날짜", "소속/반", "이름", "상태", "비고"]];
+      const rows = [["날짜", "조", "이름", "상태", "비고"]];
       Object.keys(state.records)
         .sort()
         .forEach((date) => {
